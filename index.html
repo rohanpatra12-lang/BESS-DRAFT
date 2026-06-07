@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>BESS Industry Foundation - Interactive Presentation</title>
+  <style>
+    :root {
+      --navy:#102f56;
+      --navy-2:#174b7a;
+      --green:#138a55;
+      --green-soft:#eaf7f0;
+      --blue-soft:#edf5fb;
+      --ink:#1c2a38;
+      --muted:#657487;
+      --line:#d8e2ea;
+      --red:#bc3f42;
+      --amber:#c17a18;
+      --white:#fff;
+      font-family:"Segoe UI",Arial,sans-serif;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:#eaf0f5;color:var(--ink);letter-spacing:0;overflow:hidden}
+    button,input,select{font:inherit}
+    button{cursor:pointer}
+    .shell{height:100%;display:grid;grid-template-rows:48px 1fr 46px}
+    .topbar,.bottombar{
+      display:flex;align-items:center;gap:10px;padding:7px 14px;background:#fff;
+      border-color:var(--line);border-style:solid;border-width:0 0 1px 0;z-index:5
+    }
+    .bottombar{border-width:1px 0 0;justify-content:space-between}
+    .brand{font-weight:900;color:var(--navy);font-size:14px}
+    .section-label{color:var(--muted);font-size:12px;flex:1}
+    .tool{
+      width:34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:7px;
+      color:var(--navy);font-weight:900;display:grid;place-items:center
+    }
+    .tool:hover{background:var(--blue-soft);border-color:#9fb8ca}
+    .stage-wrap{display:grid;place-items:center;min-height:0;padding:10px}
+    .stage{
+      position:relative;aspect-ratio:16/9;width:min(calc(100vw - 36px),calc((100vh - 114px)*16/9));
+      background:#fff;overflow:hidden;box-shadow:0 18px 45px rgba(16,47,86,.16);border:1px solid #cfdce6
+    }
+    .slide{
+      position:absolute;inset:0;padding:4.2% 5.1% 4.4%;background:#fff;display:flex;flex-direction:column;
+      animation:slideIn .22s ease
+    }
+    @keyframes slideIn{from{opacity:.25;transform:translateX(12px)}to{opacity:1;transform:none}}
+    .slide::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:var(--green)}
+    .slide-head{display:flex;align-items:flex-start;gap:18px;margin-bottom:2.1%}
+    .slide-head>div:first-child{flex:1}
+    .eyebrow{font-size:clamp(9px,1vw,14px);font-weight:900;color:var(--green);text-transform:uppercase}
+    h1,h2,h3{color:var(--navy);margin:0;line-height:1.08}
+    h1{font-size:clamp(27px,4.3vw,62px)}
+    h2{font-size:clamp(22px,3vw,44px)}
+    h3{font-size:clamp(12px,1.45vw,21px)}
+    .subtitle{font-size:clamp(11px,1.25vw,18px);color:var(--muted);margin-top:8px;line-height:1.4}
+    .page-tag{font-size:clamp(10px,1vw,14px);font-weight:900;color:var(--navy);border:1px solid var(--line);border-radius:999px;padding:6px 10px;white-space:nowrap}
+    .content{flex:1;min-height:0;display:grid;gap:1.7%;align-content:start}
+    .cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .card{
+      border:1px solid var(--line);border-radius:7px;padding:3.2%;background:#fff;min-width:0;overflow:hidden
+    }
+    .card.soft{background:var(--blue-soft)}
+    .card.green{background:var(--green-soft);border-color:#b9dfca}
+    .card h3{margin-bottom:6px}
+    .big{font-size:clamp(21px,3vw,43px);font-weight:950;color:var(--green);line-height:1}
+    .mid{font-size:clamp(15px,2vw,29px);font-weight:900;color:var(--navy)}
+    .small{font-size:clamp(9px,.95vw,14px);line-height:1.42;color:var(--muted)}
+    .body{font-size:clamp(10px,1.13vw,16px);line-height:1.43}
+    strong,.hi{font-weight:900;color:var(--green)}
+    .dark-strong{font-weight:900;color:var(--navy)}
+    ul{margin:5px 0 0;padding-left:18px}
+    li{margin:4px 0}
+    .stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.5%}
+    .stat{border-top:4px solid var(--green);padding:9px;border-radius:4px;background:#f7fafc}
+    .stat .label{font-size:clamp(8px,.82vw,12px);text-transform:uppercase;font-weight:900;color:var(--muted)}
+    .stat .value{font-size:clamp(17px,2.35vw,34px);font-weight:950;color:var(--green);margin-top:4px}
+    .stat .note{font-size:clamp(8px,.75vw,11px);color:var(--muted);margin-top:3px}
+    .source-foot{
+      position:absolute;left:5.1%;right:5.1%;bottom:1.5%;border-top:1px solid var(--line);
+      padding-top:5px;color:var(--muted);font-size:clamp(7px,.64vw,9.5px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+    }
+    .source-chip{border:0;background:transparent;color:var(--navy-2);padding:0;font-weight:900;text-decoration:underline}
+    .bar-chart{display:flex;align-items:flex-end;gap:2%;height:72%;padding:2% 2% 0;border-left:1px solid var(--line);border-bottom:1px solid var(--line)}
+    .bar-item{height:100%;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0}
+    .bar{width:70%;min-height:2px;background:var(--navy-2);border-radius:4px 4px 0 0;position:relative;transition:.25s}
+    .bar.greenbar{background:var(--green)}
+    .bar-value{font-size:clamp(8px,.74vw,11px);font-weight:900;color:var(--green);margin-bottom:3px}
+    .bar-label{font-size:clamp(7px,.68vw,10px);color:var(--muted);text-align:center;margin-top:4px;line-height:1.15}
+    .line-svg{width:100%;height:100%;overflow:visible}
+    .table-wrap{border:1px solid var(--line);border-radius:7px;overflow:hidden}
+    table{width:100%;border-collapse:collapse;font-size:clamp(8px,.78vw,11.7px)}
+    th{background:var(--navy);color:#fff;text-align:left;padding:6px;font-weight:900}
+    td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+    tr:last-child td{border-bottom:0}
+    tr:nth-child(even) td{background:#f7fafc}
+    .pill{display:inline-flex;border-radius:999px;padding:3px 7px;font-size:clamp(7px,.7vw,10px);font-weight:900;background:var(--green-soft);color:var(--green)}
+    .pill.warn{background:#fff3df;color:#925d11}
+    .pill.red{background:#fdeced;color:#9d3033}
+    .flow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:center;gap:1%}
+    .flow-node{border:1px solid var(--line);border-radius:7px;padding:12% 5%;text-align:center;background:#fff;font-size:clamp(8px,.86vw,13px);font-weight:900;color:var(--navy)}
+    .arrow{text-align:center;color:var(--green);font-size:clamp(16px,2.1vw,30px);font-weight:900}
+    .chem-tabs,.seg{display:flex;gap:6px;flex-wrap:wrap}
+    .chem-tabs button,.seg button,.toc-btn{
+      border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;padding:5px 9px;font-size:clamp(8px,.78vw,12px);font-weight:900
+    }
+    .chem-tabs button.active,.seg button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+    .meter{height:9px;background:#e7edf2;border-radius:999px;overflow:hidden;margin-top:5px}
+    .meter span{display:block;height:100%;background:var(--green);width:var(--w)}
+    .toc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2%}
+    .toc-btn{text-align:left;border-radius:7px;padding:10px;background:#f8fbfd}
+    .toc-btn:hover{background:var(--green-soft);border-color:#a9d4bd}
+    .toc-btn b{color:var(--green);margin-right:6px}
+    .progress{height:5px;background:#d9e4ec;flex:1;border-radius:999px;overflow:hidden}
+    .progress span{display:block;height:100%;background:var(--green);width:0;transition:.2s}
+    .counter{font-size:12px;color:var(--muted);min-width:66px;text-align:center}
+    .chapter-dots{display:flex;gap:4px;align-items:center}
+    .dot{width:7px;height:7px;border-radius:50%;background:#c8d4dd}
+    .dot.active{background:var(--green);transform:scale(1.3)}
+    .drawer{
+      position:fixed;top:0;right:0;bottom:0;width:min(540px,95vw);background:#fff;z-index:20;
+      transform:translateX(102%);transition:.22s;box-shadow:-18px 0 40px rgba(16,47,86,.18);padding:18px;overflow:auto
+    }
+    .drawer.open{transform:none}
+    .drawer-head{display:flex;justify-content:space-between;align-items:start;gap:10px}
+    .source-list{display:grid;gap:9px;margin-top:14px}
+    .source-item{border:1px solid var(--line);border-radius:7px;padding:10px;background:#f8fbfd}
+    .source-item b{color:var(--navy)}
+    .source-item p{margin:4px 0;font-size:12px;color:var(--muted);line-height:1.4}
+    .overlay{position:fixed;inset:0;background:rgba(16,47,86,.18);z-index:19;display:none}
+    .overlay.open{display:block}
+    .input-row{display:grid;grid-template-columns:155px 1fr 76px;align-items:center;gap:8px;margin:7px 0;font-size:clamp(8px,.8vw,12px)}
+    .input-row input{width:100%}
+    .output-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:8px}
+    .output{border:1px solid var(--line);border-radius:6px;padding:7px;background:#f8fbfd}
+    .output span{display:block;font-size:clamp(7px,.68vw,10px);color:var(--muted);text-transform:uppercase;font-weight:900}
+    .output b{display:block;color:var(--green);font-size:clamp(13px,1.55vw,22px);margin-top:3px}
+    .callout{border-left:5px solid var(--green);background:var(--green-soft);padding:9px 12px;border-radius:0 6px 6px 0;font-size:clamp(9px,.9vw,13px);line-height:1.4}
+    .matrix{display:grid;grid-template-columns:190px repeat(5,minmax(70px,1fr));border:1px solid var(--line);border-radius:7px;overflow:hidden;font-size:clamp(7px,.72vw,11px)}
+    .matrix div{padding:6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+    .matrix .head{background:var(--navy);color:#fff;font-weight:900}
+    .matrix .yes{color:var(--green);font-weight:900}
+    .matrix .partial{color:var(--amber);font-weight:900}
+    .matrix .no{color:var(--red);font-weight:900}
+    .rank-list{display:grid;gap:5px}
+    .rank-row{display:grid;grid-template-columns:22px 105px 1fr 58px;gap:6px;align-items:center;font-size:clamp(8px,.75vw,11px)}
+    .rank-track{height:13px;background:#e7edf2;border-radius:999px;overflow:hidden}
+    .rank-track span{display:block;height:100%;background:var(--navy-2);width:var(--w)}
+    .rank-row:nth-child(-n+2) .rank-track span{background:var(--green)}
+    .risk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+    .risk{border:1px solid var(--line);border-radius:7px;padding:8px}
+    .risk .level{font-weight:900;color:var(--red)}
+    @media(max-width:800px){
+      .stage-wrap{padding:6px;align-items:start}
+      .stage{width:calc(100vw - 12px);height:calc(100dvh - 98px);aspect-ratio:auto}
+      .slide{padding:24px 20px 48px;overflow:auto}
+      .slide-head{margin-bottom:16px}
+      .cols-2,.cols-3,.cols-4{grid-template-columns:1fr}
+      .content{gap:10px}
+      h1{font-size:34px}
+      h2{font-size:28px}
+      h3{font-size:18px}
+      .subtitle,.body{font-size:14px}
+      .big{font-size:32px}
+      .mid{font-size:21px}
+      .source-footer{position:relative;left:auto;right:auto;bottom:auto;margin-top:18px}
+      .matrix{min-width:680px}
+      .topbar{padding:6px 8px}
+      .brand{font-size:12px}
+      .section-label{display:none}
+      .bottombar{padding:5px 8px}
+    }
+    @media print{
+      html,body{overflow:visible;background:#fff}
+      .topbar,.bottombar,.drawer,.overlay{display:none!important}
+      .shell{display:block}
+      .stage-wrap{display:block;padding:0}
+      .stage{width:100%;height:auto;aspect-ratio:auto;box-shadow:none;border:0}
+      .slide{position:relative;width:13.333in;height:7.5in;page-break-after:always}
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">BESS INDUSTRY FOUNDATION</div>
+      <div class="section-label" id="sectionLabel"></div>
+      <button class="tool" id="tocBtn" title="Table of contents">☰</button>
+      <button class="tool" id="sourcesBtn" title="Sources">S</button>
+      <button class="tool" id="fullBtn" title="Fullscreen">⛶</button>
+    </header>
+    <main class="stage-wrap"><div class="stage" id="stage"></div></main>
+    <footer class="bottombar">
+      <button class="tool" id="prevBtn" title="Previous slide">‹</button>
+      <div class="chapter-dots" id="dots"></div>
+      <div class="progress"><span id="progressBar"></span></div>
+      <div class="counter" id="counter"></div>
+      <button class="tool" id="nextBtn" title="Next slide">›</button>
+    </footer>
+  </div>
+  <div class="overlay" id="overlay"></div>
+  <aside class="drawer" id="sourceDrawer">
+    <div class="drawer-head">
+      <div><h2>Evidence Register</h2><p class="small">Click any source to open the original publication.</p></div>
+      <button class="tool" id="closeDrawer">×</button>
+    </div>
+    <div class="source-list" id="sourceList"></div>
+  </aside>
+
+  <script>
+    const sources = [
+      {id:"S1",title:"IEA - Batteries and Secure Energy Transitions: Status",url:"https://www.iea.org/reports/batteries-and-secure-energy-transitions/status-of-battery-demand-and-supply",note:"Global storage additions, utility/behind-the-meter split, battery demand and investment."},
+      {id:"S2",title:"IEA - Batteries and Secure Energy Transitions: Outlook",url:"https://www.iea.org/reports/batteries-and-secure-energy-transitions/outlook-for-battery-demand-and-supply",note:"Outlook section: a sixfold increase by 2030 to 1,500 GW total storage, including 1,200 GW of batteries, in the NZE pathway."},
+      {id:"S3",title:"IRENA - Renewable Power Generation Costs in 2024",url:"https://www.irena.org/Digital-Report/Renewable-Power-Generation-Costs-in-2024",note:"Chapter 9 / Figure 9.2: global gross battery additions of 11.8 GWh in 2020, 96.1 GWh in 2023 and 169 GWh in 2024; global utility-scale fully installed project cost of $192/kWh in 2024."},
+      {id:"S4",title:"TrendForce - Global Storage Demand Forecast, Mar 2023",url:"https://www.trendforce.com/research/download/RP230328AM",note:"Dated forecast of approximately 35 GW / 78 GWh of global storage installations in 2023. Retained only as forecast-vintage context; not used as an actual in the timeline."},
+      {id:"S5",title:"BloombergNEF - 2025 Battery Price Survey",url:"https://about.bnef.com/insights/clean-transport/lithium-ion-battery-pack-prices-fall-to-108-per-kilowatt-hour-despite-rising-metal-prices-bloombergnef/",note:"2025 global pack price $108/kWh; stationary-storage packs $70/kWh; China $84/kWh."},
+      {id:"S6",title:"Rho Motion data via Visual Capitalist - Top Storage Countries",url:"https://www.visualcapitalist.com/top-20-countries-by-battery-storage-capacity/",note:"2024 cumulative storage-capacity country ranking used for the top-10 slide."},
+      {id:"S7",title:"IEA - World Energy Investment 2024",url:"https://www.iea.org/reports/world-energy-investment-2024/overview-and-key-findings",note:"Battery storage investment exceeded $50 billion in 2023."},
+      {id:"S8",title:"IRS - Clean Electricity Investment Credit",url:"https://www.irs.gov/credits-deductions/clean-electricity-investment-credit",note:"US clean-electricity investment credit framework for qualified storage."},
+      {id:"S9",title:"European Commission - Energy Storage",url:"https://energy.ec.europa.eu/topics/research-and-technology/energy-storage_en",note:"EU flexibility, market-access and storage-policy direction, including Commission Recommendation C/2023/1729."},
+      {id:"S10",title:"CNESA / China NEA-led Energy Storage Report",url:"https://en.cnesa.org/latest-news/2025/8/3/china-releases-official-energy-storage-report-highlighting-130-growth-in-installed-capacity",note:"China reached 73.76 GW / 168 GWh new energy storage by end-2024; lithium-ion share 96.4%."},
+      {id:"S11",title:"US EIA - Utility-scale Battery Capacity",url:"https://www.eia.gov/todayinenergy/detail.php?id=64705",note:"US exceeded 26 GW utility-scale battery capacity in 2024; 10.4 GW added during 2024."},
+      {id:"S12",title:"SolarPower Europe - European Market Outlook 2025-2029",url:"https://www.solarpowereurope.org/insights/outlooks/european-market-outlook-for-battery-storage-2025-2029/detail",note:"Europe added 21.9 GWh in 2024; EU operating battery-storage fleet reached 49.1 GWh."},
+      {id:"S13",title:"Clean Energy Council - Clean Energy Australia 2024",url:"https://cleanenergycouncil.org.au/news-resources/clean-energy-australia-report-2024",note:"27 utility-scale batteries under construction at end-2023 totaling 5 GW / 11 GWh."},
+      {id:"S14",title:"CEA - National Electricity Plan 2022-32, Volume I",url:"https://cea.nic.in/wp-content/uploads/notification/2023/06/NEP_2022_32_FINAL_GAZETTE_English.pdf",note:"Major Highlights item xv and Chapter 5, section 5.8: BESS requirement of 8.68 GW / 34.72 GWh in FY2026-27 and 47.24 GW / 236.22 GWh in FY2031-32; total FY2031-32 storage 73.93 GW / 411.4 GWh."},
+      {id:"S15",title:"Parliament / Ministry of Power - Rajya Sabha Q676, 10 Feb 2025",url:"https://sansad.in/getFile/annex/267/AU676_Wi7Fe2.pdf?source=pqars",note:"Official reply summarizing ESS measures: ESO rises from 1.0% in FY2023-24 to 4% in FY2029-30; BESS procurement guidelines, National Framework and ISTS treatment."},
+      {id:"S16",title:"Parliament / Ministry of Power - Lok Sabha Q4706, 21 Aug 2025",url:"https://sansad.in/getFile/loksabhaquestions/annex/185/AU4706_cr9QMi.pdf?source=pqals",note:"Answer to part (a): India installed BESS above 1 MWh was 204.5 MW / 505.6 MWh."},
+      {id:"S17",title:"PIB / Ministry of Power - Power Supply, Demand and Coal, 30 Mar 2026",url:"https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=2246901",note:"Generation and Storage Planning, item 1(E): as of 31 Jan 2026, 10,658.94 MW / 28,739.32 MWh of BESS was under construction and 22,347.15 MW / 69,836.70 MWh was under tendering."},
+      {id:"S18",title:"PIB - VGF Scheme Update, 3 Apr 2025",url:"https://www.pib.gov.in/Pressreleaseshare.aspx?PRID=2118325",note:"At that date, VGF-I had expanded to 13.2 GWh within Rs 3,760 crore; support was reduced to Rs 46 lakh/MWh or 30% of capital cost, whichever is lower. S19 provides the newer 13.85 GWh status."},
+      {id:"S19",title:"PIB / Ministry of Power - Current BESS VGF Capacity, Mar 2026",url:"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2243994&lang=1&reg=1",note:"Current official capacity statement: VGF-I supports 13,850 MWh within Rs 3,760 crore and VGF-II supports 30 GWh through PSDF, totaling 43.85 GWh."},
+      {id:"S20",title:"MHI - PLI Scheme for Advanced Chemistry Cells",url:"https://heavyindustries.gov.in/en/pli-scheme-national-programme-advanced-chemistry-cell-acc-battery-storage",note:"Rs 18,100 crore scheme; 50 GWh target, 30 GWh awarded, domestic value addition 25% rising to 60%."},
+      {id:"S21",title:"SECI - ESS-II Tender",url:"https://www.seci.co.in/tender-details/YWZy",note:"1,000 MW / 2,000 MWh standalone BESS RfS under BOO model."},
+      {id:"S22",title:"GERC - GUVNL BESS Phase VII Record",url:"https://gercin.org/wp-content/uploads/2026/02/2612-of-2026-GUVNL-Vs.-Ms.-Sun-Drops-Energia-Pvt.-Limited-Ors..pdf",note:"Official GERC record for GUVNL Phase VII: 2,000 MW / 4,000 MWh standalone BESS tender dated 23 Jul 2025, supported by VGF of Rs 18 lakh/MWh."},
+      {id:"S23",title:"NTPC - 1,000 MWh BESS Tender",url:"https://ntpctender.ntpc.co.in/Uploads/job_45087.pdf",note:"Official NTPC tender reference for 250 MW / 1,000 MWh BESS."},
+      {id:"S24",title:"Tata Power Solar - Rajnandgaon Project",url:"https://www.tatapowersolar.com/project/100mw-solar-pv-power-plant-with-40mw-120mwh-battery-energy-storage-system-at-rajnandgaon-chhattisgarh/",note:"100 MW solar with 40 MW / 120 MWh BESS, developer/EPC and project details."},
+      {id:"S25",title:"IEEFA / JMK - India Tariff Viability",url:"https://ieefa.org/articles/indias-energy-storage-push-gathers-momentum-tariff-viability-and-financing-hurdles-loom",note:"Tariff decline, viability thresholds and financing risk for Indian standalone BESS."},
+      {id:"S26",title:"NREL - 2024 ATB Utility-scale Battery Storage",url:"https://atb.nrel.gov/electricity/2024b/utility-scale_battery_storage",note:"85% RTE, 15-year model life, one cycle/day, 2.5% capex FOM and cost structure."},
+      {id:"S27",title:"CEA - CO2 Baseline Database Version 21",url:"https://cea.nic.in/wp-content/uploads/baseline/2025/12/CO2_Database_V_21.0.xlsx",note:"Results sheet, cells C14/J14: FY2024-25 weighted-average grid emission rate including renewables and captive generation, excluding imports, is 0.711725483 tCO2/MWh, displayed as 0.7117."},
+      {id:"S28",title:"CSIS GreenCycles - Solar-plus-storage Tenders",url:"https://www.csis.org/analysis/greencycles-framework-designing-solar-plus-storage-tenders-indian-states",note:"India tender-design framework and operational-base context."},
+      {id:"S29",title:"Wood Mackenzie - 2025 Global BESS Integrator Ranking",url:"https://www.woodmac.com/press-releases/tesla-remains-the-top-global-producer-of-battery-energy-storage-systems-in-2024-but-sungrow-narrows-the-gap/",note:"2024 shipment ranking: Tesla 15%, Sungrow 14% and CRRC 8%; Wood Mackenzie ranks revenue-recognized MWh shipments."},
+      {id:"S30",title:"IEA - Global Battery Markets Are Growing Strongly",url:"https://www.iea.org/commentaries/global-battery-markets-are-growing-strongly-and-so-are-the-supply-risks",note:"Main commentary: 2025 global battery demand of 1.5 TWh; LFP above 90% of BESS; China above 80% of cell output; leading LFP and NMC cell energy densities up to 205 and 255 Wh/kg."},
+      {id:"S31",title:"BloombergNEF - Energy Storage Enters the 100-Gigawatt Era, May 2026",url:"https://about.bnef.com/insights/clean-energy/energy-storage-enters-the-100-gigawatt-era-three-things-to-know/",note:"Latest public BNEF release: 112 GW / 307 GWh added in 2025; 158 GW forecast for 2026."},
+      {id:"S32",title:"BloombergNEF - 2H 2023 Energy Storage Market Outlook",url:"https://about.bnef.com/insights/clean-energy/2h-2023-energy-storage-market-outlook/",note:"Dated reference forecast of 110 GW / 372 GWh annual additions in 2030 and 27% CAGR from the expected 2023 base."},
+      {id:"S33",title:"IEA - Global EV Outlook 2026: Electric Vehicle Batteries",url:"https://www.iea.org/reports/global-ev-outlook-2026/electric-vehicle-batteries",note:"2025 lithium-ion manufacturing capacity exceeded 4 TWh; China held over 80%, with the EU and US at 6-7% each."},
+      {id:"S34",title:"Mordor Intelligence - Global BESS Market, 2026-2031",url:"https://www.mordorintelligence.com/industry-reports/battery-energy-storage-system-market",note:"Revenue-market forecast: USD 89.89 billion in 2026 to USD 198.88 billion in 2031, representing 17.21% CAGR."},
+      {id:"S35",title:"Mordor Intelligence - India BESS Market, 2026-2031",url:"https://www.mordorintelligence.com/industry-reports/india-battery-energy-storage-systems-market",note:"Revenue-market forecast: USD 2.05 billion in 2026 to USD 8.59 billion in 2031, representing 33.20% CAGR."},
+      {id:"S36",title:"US DOE - Sodium Batteries Technology Strategy Assessment",url:"https://www.energy.gov/sites/default/files/2023-09/6_Technology%20Strategy%20Assessment%20-%20%236%20Sodium%20Batteries_508.pdf",note:"NaS performance: 7,300 cycles, 20-year life, 300-350°C operation, 6-8-hour duration and 80-85% round-trip efficiency."},
+      {id:"S37",title:"PNNL / US DOE - Energy Storage Technology and Cost Characterization",url:"https://www.sandia.gov/app/uploads/sites/163/2021/09/PNNL_mjp_Storage-Cost-and-Performance-Characterization-Report_Final.pdf",note:"Cross-technology comparison of lithium-ion, sodium-sulfur and redox-flow cost, performance, life and maturity."},
+      {id:"S38",title:"IEA - Sodium-ion Battery Momentum, February 2026",url:"https://www.iea.org/commentaries/sodium-ion-battery-momentum-grows-but-challenges-remain",note:"Sodium-ion energy density, cold-temperature performance, supply-chain exposure, production scale and competitiveness versus LFP."},
+      {id:"S39",title:"PIB / MNRE - VGF-II Funding Terms, 3 Feb 2026",url:"https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2222473",note:"VGF-II supports 30 GWh with Rs 5,400 crore from the Power System Development Fund at Rs 18 lakh/MWh."}
+    ];
+
+    const countryData = [
+      ["China",215.5],["United States",39.4],["United Kingdom",6.8],["Australia",6.7],["Germany",6.1],
+      ["Japan",4.6],["Italy",3.8],["South Korea",3.7],["South Africa",2.3],["Chile",2.2]
+    ];
+    const chemistry = {
+      LFP:{
+        verdict:"Default choice for mainstream stationary BESS",
+        note:"LFP supplied over 90% of global stationary battery installations in 2025. It trades lower energy density than NMC for lower cost, strong cycle performance and better thermal stability.",
+        performance:[["Cell energy density","Up to 205 Wh/kg"],["Cycle life","3,000-8,000*"],["Round-trip efficiency","88-94%*"],["Duration fit","2-10 hours"],["Response","Milliseconds"],["Footprint","Medium"]],
+        operations:[["Operating regime","Ambient + active cooling"],["Safety profile","Strong for Li-ion"],["Thermal design","Still essential"],["Degradation sensitivity","Heat, high SoC, deep cycling"],["Maintenance","Low-moderate"],["Calendar life","Warranty-specific"]],
+        commercial:[["Market maturity","Very high"],["Project bankability","Very high"],["Relative cost","Lowest mainstream Li-ion"],["Critical materials","Lithium; no nickel/cobalt"],["Supply-chain issue","LFP materials China-concentrated"],["Best fit","Utility, C&I, residential"]]
+      },
+      NMC:{
+        verdict:"Best where footprint and energy density dominate",
+        note:"NMC provides the highest cell-level energy density in this set, but carries nickel/cobalt exposure and requires more conservative thermal and fire-safety engineering.",
+        performance:[["Cell energy density","Up to 255 Wh/kg"],["Cycle life","1,500-3,000*"],["Round-trip efficiency","88-94%*"],["Duration fit","1-4 hours"],["Response","Milliseconds"],["Footprint","Lowest"]],
+        operations:[["Operating regime","Ambient + active cooling"],["Safety profile","Moderate for Li-ion"],["Thermal design","Most demanding"],["Degradation sensitivity","Heat, high SoC, high C-rate"],["Maintenance","Moderate"],["Calendar life","Warranty-specific"]],
+        commercial:[["Market maturity","Very high"],["Project bankability","High"],["Relative cost","Above LFP"],["Critical materials","Lithium, nickel, cobalt"],["Supply-chain issue","Mineral price / ESG exposure"],["Best fit","Space-constrained, EV-led"]]
+      },
+      NaS:{
+        verdict:"Mature multi-hour option with specialized hot operation",
+        note:"Sodium-sulfur is a commercial stationary technology with long life and six-to-eight-hour discharge, but it must remain at very high operating temperature.",
+        performance:[["Energy density","300-400 Wh/L"],["Cycle life","~7,300"],["Round-trip efficiency","80-85%"],["Duration fit","6-8 hours"],["Response","Fast"],["Operational life","~20 years"]],
+        operations:[["Operating temperature","300-350°C"],["Safety profile","Specialized containment"],["Thermal design","Continuous heating"],["Degradation sensitivity","Thermal cycling / seals"],["Maintenance","Specialist"],["Standby consideration","Heating parasitic load"]],
+        commercial:[["Market maturity","Commercial niche"],["Project bankability","Moderate-high"],["Relative cost","Project-specific"],["Critical materials","Sodium and sulfur"],["Supply-chain issue","Few qualified suppliers"],["Best fit","Long-duration utility"]]
+      },
+      SodiumIon:{
+        verdict:"Promising hedge for cold climates and lithium exposure",
+        note:"Sodium-ion is entering scale-up. It performs unusually well in extreme cold and avoids lithium, but current production remains below 1% of lithium-ion and it does not yet generally beat LFP on cost.",
+        performance:[["Cell energy density","Up to 175 Wh/kg"],["Cycle life","Chemistry-specific"],["Round-trip efficiency","Vendor-specific"],["Duration fit","2-6 hours*"],["Cold performance","~90% at -40°C"],["Operating ceiling","Up to 70°C"]],
+        operations:[["Operating regime","Wide temperature potential"],["Safety profile","Chemistry-dependent"],["Thermal design","Potentially simpler in cold"],["Degradation sensitivity","Still being characterized"],["Maintenance","Expected low-moderate"],["Field history","Limited"]],
+        commercial:[["Market maturity","Early commercial"],["Project bankability","Emerging"],["Relative cost","Not generally below LFP yet"],["Critical materials","No lithium / graphite"],["Supply-chain issue",">95% announced capacity in China"],["Best fit","Cold climates, stationary, hybrids"]]
+      },
+      Flow:{
+        verdict:"Strong long-duration architecture when space is available",
+        note:"Flow batteries separate power from stored energy by sizing stacks and electrolyte tanks independently. They offer long cycling life and nonflammable options, but lower efficiency and larger footprint.",
+        performance:[["Energy density","Low"],["Cycle life","10,000+*"],["Round-trip efficiency","65-85%*"],["Duration fit","6-12+ hours"],["Response","Fast"],["Footprint","Highest"]],
+        operations:[["Operating regime","Near ambient"],["Safety profile","Generally strong"],["Thermal design","Lower fire burden"],["Degradation sensitivity","Pumps, membrane, electrolyte"],["Maintenance","Higher balance-of-plant"],["Standby consideration","Pumping parasitic load"]],
+        commercial:[["Market maturity","Early commercial"],["Project bankability","Vendor-specific"],["Relative cost","High upfront"],["Critical materials","Chemistry-dependent; often vanadium"],["Supply-chain issue","Electrolyte / vendor concentration"],["Best fit","Long-duration, high-cycle duty"]]
+      }
+    };
+    const players = [
+      ["CATL","Cells + DC system","Global / India supply","LFP scale","Global supplier"],
+      ["BYD","Cells + system","Global / India supply","LFP integration","Vertically integrated"],
+      ["Tesla Energy","System integrator","Global","Megapack","WoodMac #1, 2024"],
+      ["Sungrow","PCS + integrator","Global / India","Power electronics","WoodMac #2, 2024"],
+      ["Fluence","Integrator + software","Global / India projects","EMS/optimization","Bankable integrator"],
+      ["Tata Power Solar","EPC/integrator","India","Rajnandgaon 40/120","Commissioned flagship"],
+      ["JSW Energy","IPP/developer","India","SECI storage awards","Operating pipeline"],
+      ["Reliance New Energy","ACC manufacturing","India","PLI beneficiary","Cell localization"],
+      ["Ola Cell Technologies","ACC manufacturing","India","PLI beneficiary","Cell localization"],
+      ["Rajesh Exports","ACC manufacturing","India","PLI beneficiary","Cell localization"]
+    ];
+    const tenders = [
+      {agency:"SECI",state:"Multi-state",size:"1,000 MW / 2,000 MWh",duration:"2h",status:"Awarded reference",model:"BOO",src:"S21"},
+      {agency:"GUVNL",state:"Gujarat",size:"2,000 MW / 4,000 MWh",duration:"2h",status:"Tendered Jul-2025",model:"BOO + VGF",src:"S22"},
+      {agency:"NTPC",state:"Multiple locations",size:"250 MW / 1,000 MWh",duration:"4h",status:"Tender reference",model:"EPC",src:"S23"},
+      {agency:"SECI / CSPDCL",state:"Chhattisgarh",size:"40 MW / 120 MWh",duration:"3h",status:"Commissioned",model:"Solar hybrid",src:"S24"},
+      {agency:"National pipeline",state:"Multiple states",size:"10,658.94 MW / 28,739.32 MWh",duration:"Mixed",status:"Under construction",model:"Multiple procurement routes",src:"S17"},
+      {agency:"National pipeline",state:"Multiple states",size:"22,347.15 MW / 69,836.70 MWh",duration:"Mixed",status:"Under tendering",model:"Multiple procurement routes",src:"S17"}
+    ];
+    const slides = [
+      {section:"Opening",title:"BESS Industry Foundation",subtitle:"Global market structure, India opportunity, technology, economics, players and strategic outlook",body:`
+        <div class="content cols-2" style="align-items:center">
+          <div>
+            <div class="eyebrow">Interactive research presentation · June 2026</div>
+            <h1 style="margin-top:10px">Battery Energy<br><span class="hi">Storage Systems</span></h1>
+            <p class="subtitle">A source-traceable foundation for investors, developers, utilities, manufacturers and policy teams.</p>
+            <div class="callout"><strong>Navigation:</strong> arrow keys, bottom controls or the table of contents. Click source codes to open the evidence register.</div>
+          </div>
+          <div class="card soft">
+            <div class="stat-grid" style="grid-template-columns:repeat(2,1fr)">
+              <div class="stat"><div class="label">Global 2025 additions</div><div class="value">307 GWh</div><div class="note">BNEF, May 2026 release</div></div>
+              <div class="stat"><div class="label">India installed</div><div class="value">505.6 MWh</div><div class="note">21 Aug 2025 parliamentary reply</div></div>
+              <div class="stat"><div class="label">India BESS need</div><div class="value">236 GWh</div><div class="note">FY2031-32, BESS only</div></div>
+              <div class="stat"><div class="label">2025 pack price</div><div class="value">$108/kWh</div><div class="note">BNEF global average</div></div>
+            </div>
+          </div>
+        </div>`,sources:["S5","S14","S16","S31"]},
+      {section:"Opening",title:"Executive Summary",subtitle:"Five messages define the BESS investment thesis",body:`
+        <div class="content cols-3">
+          <div class="card green"><h3>1. Storage is scaling</h3><div class="big">6×</div><p class="body">IEA requires global storage capacity to rise sixfold to <strong>1,500 GW by 2030</strong>; batteries supply 1,200 GW.</p></div>
+          <div class="card"><h3>2. China sets cost</h3><div class="big">$84</div><p class="body">Average Chinese battery pack price in 2025, versus a <strong>$108/kWh global average</strong>.</p></div>
+          <div class="card"><h3>3. India has a conversion gap</h3><div class="big">467×</div><p class="body">BESS energy must move from <strong>0.5056 GWh installed</strong> toward 236.22 GWh by FY2031-32.</p></div>
+          <div class="card"><h3>4. Policy capital is material</h3><div class="big">43.85 GWh</div><p class="body">Latest Ministry of Power status across the <strong>13.85 GWh and 30 GWh</strong> VGF programmes.</p></div>
+          <div class="card"><h3>5. Bankability is the bottleneck</h3><div class="big">75%</div><p class="body">IEEFA/JMK flags approximately <strong>75% of allocated 2-hour capacity</strong> as tariff-risk exposed.</p></div>
+          <div class="card soft"><h3>Bottom line</h3><p class="body">The opportunity shifts from battery procurement to <strong>project conversion, revenue stacking, grid integration and localization</strong>.</p></div>
+        </div>`,sources:["S2","S5","S14","S16","S18","S19","S25"]},
+      {section:"Opening",title:"Table of Contents",subtitle:"Click a chapter to jump directly",toc:true,body:"",sources:[]},
+      {section:"1 · BESS Overview",title:"What is BESS?",subtitle:"An electrochemical asset that moves electricity across time and provides fast grid flexibility",body:`
+        <div class="content">
+          <div class="flow">
+            <div class="flow-node">Grid / renewable generation</div><div class="arrow">→</div>
+            <div class="flow-node">Transformer + switchgear</div><div class="arrow">→</div>
+            <div class="flow-node">PCS converts AC ↔ DC</div><div class="arrow">→</div>
+            <div class="flow-node">Battery stores DC energy</div>
+          </div>
+          <div class="cols-3" style="display:grid;gap:1.7%">
+            <div class="card"><h3>Charge</h3><p class="body">Electricity is converted to DC and stored as chemical energy when prices, demand or renewable curtailment are low.</p></div>
+            <div class="card green"><h3>Optimize</h3><p class="body">The EMS balances <strong>price, dispatch, warranty, degradation, SoC and grid commands</strong>.</p></div>
+            <div class="card"><h3>Discharge</h3><p class="body">Stored energy returns to the grid while also delivering millisecond-to-second ancillary services.</p></div>
+          </div>
+          <div class="callout"><strong>BESS is not generation.</strong> It is a flexible conversion and time-shifting asset; value depends on the charging source, dispatch logic and market design.</div>
+        </div>`,sources:["S1","S15","S26"]},
+      {section:"1 · BESS Overview",title:"System Architecture",subtitle:"The battery pack is only one part of an investable, grid-compliant system",body:`
+        <div class="content cols-2">
+          <div class="card">
+            <h3>Energy block</h3>
+            <ul class="body"><li><strong>Cells → modules → racks → containers</strong></li><li>Battery management system</li><li>HVAC / liquid cooling</li><li>Fire detection and suppression</li><li>DC protection and cabling</li></ul>
+          </div>
+          <div class="card">
+            <h3>Power and control block</h3>
+            <ul class="body"><li><strong>PCS / inverter</strong></li><li>MV transformer and switchgear</li><li>Plant controller / EMS / SCADA</li><li>Revenue meter and communications</li><li>Forecasting and market optimizer</li></ul>
+          </div>
+          <div class="card soft"><h3>Capex implication</h3><p class="body">Longer duration increases the energy-block share; shorter duration remains more exposed to <strong>PCS and balance-of-system cost</strong>.</p></div>
+          <div class="card green"><h3>Bankability implication</h3><p class="body">Warranty, thermal design, cyber controls, augmentation and EMS dispatch logic must align with the contracted use case.</p></div>
+        </div>`,sources:["S15","S26"]},
+      {section:"1 · BESS Overview",title:"Battery Chemistry Comparator",subtitle:"Compare performance, operating requirements and commercial readiness before choosing a technology",interactive:"chemistry",body:`<div id="chemistryView"></div>`,sources:["S26","S30","S33","S36","S37","S38"]},
+      {section:"1 · BESS Overview",title:"Why BESS is Growing",subtitle:"The demand stack is broader than renewable arbitrage",body:`
+        <div class="content cols-3">
+          <div class="card"><h3>Renewable integration</h3><div class="mid">Shift solar and wind</div><p class="small">Curtailment reduction, firming and evening-peak supply.</p></div>
+          <div class="card"><h3>Grid flexibility</h3><div class="mid">&lt;1 second</div><p class="small">Frequency response, reserves, ramping and voltage support.</p></div>
+          <div class="card"><h3>Capacity adequacy</h3><div class="mid">2-8 hours</div><p class="small">Peak capacity and deferral of thermal peakers or network upgrades.</p></div>
+          <div class="card"><h3>Economics</h3><div class="mid">$108/kWh</div><p class="small">2025 global pack average; stationary packs averaged $70/kWh.</p></div>
+          <div class="card"><h3>Industrial resilience</h3><div class="mid">C&I + microgrids</div><p class="small">Demand-charge management, backup and power-quality value.</p></div>
+          <div class="card green"><h3>Policy</h3><div class="mid">Mandates + incentives</div><p class="small">US credits, EU flexibility reforms, China scale and India ESO/VGF.</p></div>
+        </div>`,sources:["S1","S5","S8","S9","S15"]},
+      {section:"2 · Global Market",title:"Global Deployment Timeline",subtitle:"Annual battery additions accelerated from 11.8 GWh in 2020 to 307 GWh in 2025",interactive:"globalTimeline",body:`<div id="globalTimeline"></div>`,sources:["S3","S31","S32"]},
+      {section:"2 · Global Market",title:"Global Market Sizing",subtitle:"Use compatible definitions: physical additions, investment and scenario value are different measures",body:`
+        <div class="content cols-2">
+          <div class="card green"><h3>Physical market</h3><div class="big">307 GWh</div><p class="body">Battery-storage capacity added globally in <strong>2025</strong>, versus 11.8 GWh in 2020.</p></div>
+          <div class="card"><h3>Investment market</h3><div class="big">&gt;$50B</div><p class="body">Global battery-storage investment in <strong>2023</strong>, according to IEA.</p></div>
+          <div class="card"><h3>2030 reference forecast</h3><div class="big">372 GWh</div><p class="body">BNEF's <strong>2H 2023</strong> forecast. It is retained as a dated reference because 2025 actual additions already reached 307 GWh.</p></div>
+          <div class="card soft"><h3>2030 deployment-value proxy</h3><div class="big">$37-56B</div><p class="body">Derived: 372 GWh × <strong>$100-150/kWh</strong> turnkey scenario. This is not a published market-size point estimate.</p></div>
+        </div>
+        <div class="callout">Forecasts are moving quickly: BNEF's May 2026 release reports <strong>112 GW / 307 GWh</strong> of 2025 additions and <strong>158 GW</strong> forecast for 2026. Pack price is not total project cost.</div>`,sources:["S3","S7","S26","S31","S32"]},
+      {section:"2 · Global Market",title:"Segment Structure",subtitle:"Stationary storage and EV batteries share supply chains, but their markets should not be combined",body:`
+        <div class="content cols-2">
+          <div class="card">
+            <h3>Stationary additions, 2023</h3>
+            <div style="display:grid;grid-template-columns:65fr 35fr;height:58px;margin-top:12px;border-radius:7px;overflow:hidden">
+              <div style="background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:900">Utility-scale 65%</div>
+              <div style="background:var(--green);color:#fff;display:grid;place-items:center;font-weight:900">Behind-meter 35%</div>
+            </div>
+            <p class="small">IEA split of annual battery-storage additions.</p>
+          </div>
+          <div class="card green">
+            <h3>Battery demand, 2023</h3><div class="big">750 GWh</div><p class="body">EV battery demand; energy storage was the <strong>fastest-growing battery-demand segment</strong> but far smaller in absolute volume.</p>
+          </div>
+          <div class="card"><h3>Utility-scale</h3><p class="body">Capacity, ancillary services, renewable firming and congestion management.</p></div>
+          <div class="card"><h3>C&I / Residential</h3><p class="body">Demand management, self-consumption, resilience and aggregation into virtual power plants.</p></div>
+        </div>`,sources:["S1"]},
+      {section:"2 · Global Market",title:"Top 10 Countries by Storage Capacity",subtitle:"Cumulative battery-storage capacity in 2024 under Rho Motion's database definition",interactive:"countries",body:`<div id="countryRanking"></div>`,sources:["S6"]},
+      {section:"2 · Global Market",title:"Investment Flows",subtitle:"Capital is moving from cell factories into deployment, grid infrastructure and contracted assets",body:`
+        <div class="content cols-3">
+          <div class="card green"><h3>Project investment</h3><div class="big">&gt;$50B</div><p class="body">Global battery-storage investment in 2023, almost double 2022.</p></div>
+          <div class="card"><h3>India VGF-I</h3><div class="big">₹3,760cr</div><p class="body">Latest capacity status: <strong>13.85 GWh</strong>.</p></div>
+          <div class="card"><h3>India VGF-II</h3><div class="big">₹5,400cr</div><p class="body">Support for <strong>30 GWh</strong> under PSDF.</p></div>
+          <div class="card"><h3>PLI-ACC</h3><div class="big">₹18,100cr</div><p class="body">Manufacturing incentive for <strong>50 GWh</strong> ACC capacity.</p></div>
+          <div class="card"><h3>US</h3><div class="mid">Investment credit</div><p class="body">Qualified storage can access the clean-electricity investment-credit structure.</p></div>
+          <div class="card"><h3>Finance shift</h3><div class="mid">Contracted cash flow</div><p class="body">Capacity payments, tolling, resource adequacy and VGF improve debtability versus pure merchant arbitrage.</p></div>
+        </div>`,sources:["S7","S8","S18","S19","S20","S39"]},
+      {section:"2 · Global Market",title:"Regional Growth Drivers",subtitle:"The same technology is scaling through different policy and market architectures",body:`
+        <div class="content cols-4">
+          <div class="card green"><h3>China</h3><div class="big">168 GWh</div><p class="body">End-2024 new energy storage; scale, manufacturing depth and renewable integration mandates.</p></div>
+          <div class="card"><h3>United States</h3><div class="big">&gt;26 GW</div><p class="body">End-2024 utility-scale capacity; tax credits, resource adequacy and merchant markets.</p></div>
+          <div class="card"><h3>Europe</h3><div class="big">49.1 GWh</div><p class="body">EU operating fleet at end-2024; flexibility reform, capacity markets and distributed solar.</p></div>
+          <div class="card"><h3>Australia</h3><div class="big">11 GWh</div><p class="body">Utility-scale pipeline under construction at end-2023; FCAS, energy spreads and renewable zones.</p></div>
+        </div>`,sources:["S8","S9","S10","S11","S12","S13"]},
+      {section:"2 · Global Market",title:"CAGR: Revenue Forecast vs Deployment",subtitle:"CAGR changes materially depending on whether the metric is market revenue, annual additions or a planning requirement",body:`
+        <div class="content cols-2">
+          <div class="card green"><h3>India market revenue forecast</h3><div class="big">33.20%</div><p class="body"><strong>$2.05B in 2026 → $8.59B in 2031</strong>. Mordor Intelligence proprietary market forecast.</p></div>
+          <div class="card"><h3>Global market revenue forecast</h3><div class="big">17.21%</div><p class="body"><strong>$89.89B in 2026 → $198.88B in 2031</strong>. Mordor Intelligence proprietary market forecast.</p></div>
+          <div class="card"><h3>Global deployment, historical</h3><div class="big">91.9%</div><p class="body">Calculated from <strong>11.8 GWh annual additions in 2020</strong> to 307 GWh in 2025. Physical GWh, not revenue.</p></div>
+          <div class="card soft"><h3>India installed-to-requirement</h3><div class="big">140.6%</div><p class="body">Seven-year equivalent CAGR calculated from <strong>0.5056 GWh installed</strong> to 236.22 GWh required by FY2031-32. A required execution trajectory, not a market forecast.</p></div>
+        </div>
+        <div class="callout">Use <strong>33.20% vs 17.21%</strong> for like-for-like India/global market-revenue comparison. Use the deployment CAGRs only to describe physical scaling and the policy execution challenge.</div>`,sources:["S3","S14","S16","S31","S34","S35"]},
+      {section:"3 · India Market",title:"India Market Snapshot",subtitle:"A small installed base sits beside one of the world's largest policy-backed pipelines",body:`
+        <div class="stat-grid">
+          <div class="stat"><div class="label">Installed</div><div class="value">204.5 MW</div><div class="note">505.6 MWh · 21 Aug 2025</div></div>
+          <div class="stat"><div class="label">Under construction</div><div class="value">10.66 GW</div><div class="note">28.74 GWh · 31 Jan 2026</div></div>
+          <div class="stat"><div class="label">Under tendering</div><div class="value">22.35 GW</div><div class="note">69.84 GWh · 31 Jan 2026</div></div>
+          <div class="stat"><div class="label">BESS need FY32</div><div class="value">47.24 GW</div><div class="note">236.22 GWh</div></div>
+        </div>
+        <div class="content cols-2" style="margin-top:2%">
+          <div class="card green"><h3>Conversion gap</h3><div class="big">467×</div><p class="body">236.22 GWh requirement divided by 0.5056 GWh installed.</p></div>
+          <div class="card"><h3>Important distinction</h3><div class="mid">411.4 GWh total ESS</div><p class="body">The broader FY2031-32 storage requirement includes <strong>236.22 GWh BESS plus pumped storage</strong>.</p></div>
+        </div>`,sources:["S14","S16","S17"]},
+      {section:"3 · India Market",title:"India Pipeline Funnel",subtitle:"The critical metric is conversion from tender to financial close, construction and commissioning",body:`
+        <div class="content">
+          <div style="display:grid;gap:7px">
+            <div class="card soft" style="width:100%"><strong>Tender / policy support universe</strong> · 43.85 GWh across VGF-I and VGF-II</div>
+            <div class="card" style="width:87%;margin:auto"><strong>Under tendering</strong> · 69.84 GWh</div>
+            <div class="card green" style="width:72%;margin:auto"><strong>Under construction</strong> · 28.74 GWh</div>
+            <div class="card" style="width:50%;margin:auto"><strong>Installed reference</strong> · 0.5056 GWh</div>
+          </div>
+          <div class="callout">Pipeline figures overlap policy tranches and are not additive. The funnel is an execution-stage view, not a cumulative market-size sum.</div>
+        </div>`,sources:["S17","S18","S19"]},
+      {section:"3 · India Market",title:"Tender & Project Tracker",subtitle:"Filter the verified project and procurement examples",interactive:"tenders",body:`<div id="tenderView"></div>`,sources:["S17","S21","S22","S23","S24"]},
+      {section:"3 · India Market",title:"Policy Milestones",subtitle:"Demand creation, viability support and manufacturing policy reinforce one another",body:`
+        <div class="content">
+          <div class="table-wrap"><table><thead><tr><th>Instrument</th><th>Verified provision</th><th>Strategic effect</th><th>Source</th></tr></thead><tbody>
+            <tr><td>Energy Storage Obligation</td><td><strong>1% in FY2023-24</strong>, rising to 4% by FY2029-30</td><td>Creates procurement demand</td><td>S15</td></tr>
+            <tr><td>VGF-I</td><td>13.85 GWh latest capacity; ₹3,760 crore; cap of ₹46 lakh/MWh or 30% capex</td><td>Improves tariff viability</td><td>S18 / S19</td></tr>
+            <tr><td>VGF-II</td><td>30 GWh; ₹5,400 crore</td><td>Accelerates large-scale procurement</td><td>S19 / S39</td></tr>
+            <tr><td>PLI-ACC</td><td>₹18,100 crore; 50 GWh; DVA from 25% to 60%</td><td>Cell localization</td><td>S20</td></tr>
+            <tr><td>ISTS treatment</td><td>Waiver / phased treatment under framework conditions</td><td>Reduces delivered cost</td><td>S15</td></tr>
+          </tbody></table></div>
+        </div>`,sources:["S15","S18","S19","S20","S39"]},
+      {section:"3 · India Market",title:"Flagship Projects",subtitle:"Commissioned references remain limited relative to the procurement pipeline",body:`
+        <div class="content cols-3">
+          <div class="card green"><h3>Rajnandgaon</h3><div class="big">40 / 120</div><p class="body"><strong>MW / MWh</strong> BESS paired with 100 MW solar in Chhattisgarh; Tata Power Solar EPC.</p></div>
+          <div class="card"><h3>SECI ESS-II</h3><div class="big">1,000 / 2,000</div><p class="body"><strong>MW / MWh</strong> standalone BOO tender reference.</p></div>
+          <div class="card"><h3>GUVNL Phase VII</h3><div class="big">2,000 / 4,000</div><p class="body"><strong>MW / MWh</strong> Gujarat tender dated July 2025 with ₹18 lakh/MWh VGF.</p></div>
+          <div class="card"><h3>NTPC Bikaner</h3><div class="big">250 / 1,000</div><p class="body"><strong>MW / MWh</strong> four-hour EPC tender at NTPC REL's Bikaner solar plant.</p></div>
+          <div class="card soft" style="grid-column:span 2"><h3>Market implication</h3><p class="body">India is moving from solar-hybrid pilots toward <strong>large standalone, capacity-contracted BESS</strong> procured by central and state entities.</p></div>
+        </div>`,sources:["S21","S22","S23","S24"]},
+      {section:"3 · India Market",title:"India Gaps and Barriers",subtitle:"The technology is available; the binding constraints are commercial and institutional",body:`
+        <div class="risk-grid">
+          <div class="risk"><h3>Tariff viability</h3><div class="level">High</div><p class="small">Aggressive 2-hour tariffs may not cover financing, augmentation and operating risk.</p></div>
+          <div class="risk"><h3>Financing</h3><div class="level">High</div><p class="small">Debt requires predictable capacity payments, strong counterparties and warranty pass-through.</p></div>
+          <div class="risk"><h3>Localization</h3><div class="level">High</div><p class="small">Domestic cells are ramping; packs, PCS, controls and EPC offer nearer-term localization.</p></div>
+          <div class="risk"><h3>Grid readiness</h3><div class="level" style="color:var(--amber)">Medium</div><p class="small">Protection, model validation, dispatch, telemetry and grid-forming requirements need standardization.</p></div>
+          <div class="risk"><h3>Revenue stack</h3><div class="level" style="color:var(--amber)">Medium</div><p class="small">Ancillary services and resource adequacy must complement capacity payment and arbitrage.</p></div>
+          <div class="risk"><h3>Execution</h3><div class="level">High</div><p class="small">India must commission tens of GWh annually versus a sub-1-GWh installed reference.</p></div>
+        </div>`,sources:["S15","S20","S25","S28"]},
+      {section:"4 · Benchmarking",title:"India vs Global Benchmark",subtitle:"Compare cost, manufacturing depth and project delivery without inventing false precision",interactive:"benchmark",body:`<div id="benchmarkView"></div>`,sources:["S3","S5","S20","S25","S26","S33"]},
+      {section:"4 · Benchmarking",title:"Installed Cost: What Can Be Compared?",subtitle:"Published pack prices are not equivalent to complete installed BESS cost",body:`
+        <div class="content cols-2">
+          <div class="card green"><h3>2025 pack benchmarks</h3><div class="big">$84-108/kWh</div><p class="body">China and global all-sector averages. Stationary-storage packs averaged <strong>$70/kWh</strong> globally.</p></div>
+          <div class="card"><h3>2024 fully installed BESS</h3><div class="big">$192/kWh</div><p class="body">IRENA global utility-scale project cost. Its separate turnkey series is lower and excludes EPC, grid connection and development.</p></div>
+          <div class="card"><h3>India evidence</h3><div class="mid">Tariff, not capex</div><p class="body">Competitive tenders increasingly disclose capacity charges; project capex remains commercially sensitive.</p></div>
+          <div class="card soft"><h3>Best practice</h3><p class="body">Benchmark separately: <strong>cell/pack, DC block, PCS, transformer, EPC/BOS, interconnection, financing and augmentation</strong>.</p></div>
+        </div>`,sources:["S3","S5","S25","S26"]},
+      {section:"4 · Benchmarking",title:"Localization Depth",subtitle:"No standardized cross-country local-content percentage exists; use verifiable capability layers",body:`
+        <div class="matrix">
+          <div class="head">Market</div><div class="head">Cells</div><div class="head">Packs</div><div class="head">PCS</div><div class="head">EMS</div><div class="head">EPC/BOS</div>
+          <div>China</div><div class="yes">Deep</div><div class="yes">Deep</div><div class="yes">Deep</div><div class="yes">Deep</div><div class="yes">Deep</div>
+          <div>United States</div><div class="partial">Scaling</div><div class="yes">Strong</div><div class="yes">Strong</div><div class="yes">Strong</div><div class="yes">Strong</div>
+          <div>European Union</div><div class="partial">Scaling</div><div class="yes">Strong</div><div class="yes">Strong</div><div class="yes">Strong</div><div class="yes">Strong</div>
+          <div>Australia</div><div class="no">Limited</div><div class="partial">Moderate</div><div class="partial">Moderate</div><div class="yes">Strong</div><div class="yes">Strong</div>
+          <div>India</div><div class="partial">PLI ramp</div><div class="yes">Scaling</div><div class="yes">Established</div><div class="partial">Scaling</div><div class="yes">Established</div>
+        </div>
+        <div class="callout">India's PLI requirement moves domestic value addition from <strong>25% to 60%</strong> at the awarded-cell manufacturing level; this should not be presented as current whole-system local content.</div>`,sources:["S10","S20","S29"]},
+      {section:"4 · Benchmarking",title:"Development Timelines",subtitle:"Tender-to-COD is driven by contracting, interconnection and supply-chain readiness",body:`
+        <div class="content cols-2">
+          <div class="card"><h3>India tendered projects</h3><div class="mid">Project-specific</div><p class="body">There is no harmonized public tender-to-COD benchmark. Each RfS defines milestones, land, connectivity and VGF conditions.</p></div>
+          <div class="card green"><h3>NREL modeling basis</h3><div class="big">1 year</div><p class="body">ATB economic model uses a one-year construction period for utility-scale battery storage.</p></div>
+          <div class="card soft" style="grid-column:1/-1"><h3>What extends schedules</h3><p class="body">Interconnection studies · transformer delivery · cell allocation · import logistics · environmental/fire approvals · financial close · contract amendments · SCADA/model validation.</p></div>
+        </div>`,sources:["S21","S22","S23","S26"]},
+      {section:"5 · Players",title:"Global and India Player Map",subtitle:"The value chain is separating into cell scale, system integration, software and asset ownership",body:`
+        <div class="table-wrap"><table><thead><tr><th>Company</th><th>Role</th><th>Presence</th><th>Positioning</th><th>Evidence</th></tr></thead><tbody>
+          ${players.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}
+        </tbody></table></div>`,sources:["S20","S24","S29"]},
+      {section:"5 · Players",title:"India Presence Matrix",subtitle:"Who controls each layer of the emerging Indian BESS stack?",body:`
+        <div class="matrix">
+          <div class="head">Player group</div><div class="head">Cells</div><div class="head">Pack/DC</div><div class="head">PCS/EMS</div><div class="head">EPC</div><div class="head">Own assets</div>
+          <div>Global battery majors</div><div class="yes">Yes</div><div class="yes">Yes</div><div class="partial">Some</div><div class="partial">Partners</div><div class="no">Rare</div>
+          <div>Global integrators</div><div class="no">No</div><div class="partial">Source</div><div class="yes">Yes</div><div class="yes">Yes</div><div class="no">No</div>
+          <div>Indian EPCs</div><div class="no">No</div><div class="partial">Integrate</div><div class="partial">Partner</div><div class="yes">Yes</div><div class="partial">Some</div>
+          <div>Indian IPPs</div><div class="no">No</div><div class="partial">Procure</div><div class="partial">Procure</div><div class="partial">Contract</div><div class="yes">Yes</div>
+          <div>PLI-ACC firms</div><div class="partial">Ramping</div><div class="partial">Potential</div><div class="no">No</div><div class="no">No</div><div class="partial">Strategic</div>
+          <div>SECI / NTPC / DISCOM</div><div class="no">No</div><div class="no">No</div><div class="partial">Specify</div><div class="no">No</div><div class="yes">Offtake</div>
+        </div>`,sources:["S15","S20","S21","S23","S24","S29"]},
+      {section:"6 · KPI Framework",title:"BESS KPI Framework",subtitle:"Technical performance and commercial performance must be evaluated together",body:`
+        <div class="table-wrap"><table><thead><tr><th>KPI</th><th>Definition</th><th>Global benchmark / model value</th><th>Commercial relevance</th></tr></thead><tbody>
+          <tr><td>Round-trip efficiency</td><td>Discharged AC energy / charged AC energy</td><td><strong>85%</strong> NREL ATB model</td><td>Revenue and LCOS</td></tr>
+          <tr><td>Depth of discharge</td><td>Usable share of rated energy</td><td>Commonly <strong>80-100%</strong>, warranty-specific</td><td>Usable MWh and degradation</td></tr>
+          <tr><td>Cycle life</td><td>Equivalent full cycles before retention threshold</td><td>LFP commonly <strong>3,000-8,000</strong></td><td>Augmentation and life</td></tr>
+          <tr><td>C-rate</td><td>Power / energy capacity</td><td>0.25C = 4h; 0.5C = 2h; 1C = 1h</td><td>Power capability and thermal load</td></tr>
+          <tr><td>Availability</td><td>Contract-ready hours / required hours</td><td>Project contracts often target <strong>95-98%</strong></td><td>Capacity-payment deductions</td></tr>
+          <tr><td>Degradation</td><td>Loss of usable capacity over time</td><td>Use vendor curve; calendar + cycling</td><td>Warranty and augmentation</td></tr>
+          <tr><td>LCOS</td><td>Discounted lifetime cost / discharged MWh</td><td>Use project-specific dispatch</td><td>Cross-technology economics</td></tr>
+        </tbody></table></div>`,sources:["S1","S26"]},
+      {section:"6 · KPI Framework",title:"Interactive LCOS & Impact Model",subtitle:"Adjust transparent assumptions; outputs are derived scenarios, not published forecasts",interactive:"calculator",body:`<div id="calculatorView"></div>`,sources:["S5","S26","S27"]},
+      {section:"7 · Trends & Outlook",title:"Industry Trends Through 2030",subtitle:"The next value pools form around duration, software, grid-forming controls and localization",body:`
+        <div class="content cols-3">
+          <div class="card green"><h3>LFP remains dominant</h3><p class="body">IEA reports LFP supplied <strong>over 90% of battery energy-storage systems in 2025</strong>.</p></div>
+          <div class="card"><h3>Longer duration</h3><p class="body">Tender design is moving beyond 2-hour systems as renewable penetration and evening peaks rise.</p></div>
+          <div class="card"><h3>Grid-forming inverters</h3><p class="body">High-inverter grids require synthetic inertia, voltage control and fault-response capability.</p></div>
+          <div class="card"><h3>Software differentiation</h3><p class="body">Dispatch optimization, degradation-aware bidding and portfolio aggregation become revenue drivers.</p></div>
+          <div class="card"><h3>Sodium-ion commercialization</h3><p class="body">Potential stationary alternative, but bankability and supply scale remain behind LFP.</p></div>
+          <div class="card"><h3>Recycling and traceability</h3><p class="body">Lifecycle carbon, recovery, safety and passport requirements gain importance.</p></div>
+        </div>`,sources:["S1","S9","S15","S30"]},
+      {section:"7 · Trends & Outlook",title:"India Growth Scenario",subtitle:"A transparent model tests whether annual tender conversion can reach the BESS requirement",interactive:"growth",body:`<div id="growthView"></div>`,sources:["S14","S16","S17","S18","S19","S25"]},
+      {section:"7 · Trends & Outlook",title:"Strategic Implications",subtitle:"Where stakeholders should focus over the next 24-36 months",body:`
+        <div class="content cols-2">
+          <div class="card green"><h3>Developers / IPPs</h3><ul class="body"><li>Protect returns against augmentation and tariff compression</li><li>Build multiple revenue streams</li><li>Secure cell and transformer supply early</li></ul></div>
+          <div class="card"><h3>Investors / lenders</h3><ul class="body"><li>Underwrite dispatch and warranty together</li><li>Stress-test counterparty and refinancing risk</li><li>Track LoA-to-financial-close conversion</li></ul></div>
+          <div class="card"><h3>Government / utilities</h3><ul class="body"><li>Procure availability and performance, not only lowest tariff</li><li>Open ancillary and capacity markets</li><li>Standardize grid models and safety rules</li></ul></div>
+          <div class="card"><h3>Manufacturers / integrators</h3><ul class="body"><li>Localize packs, PCS, controls and service capability</li><li>Offer bankable warranties</li><li>Design for India's heat, dust and grid conditions</li></ul></div>
+        </div>`,sources:["S15","S20","S25","S26","S28"]},
+      {section:"Closing",title:"Conclusion",subtitle:"India's BESS market is no longer demand-constrained; it is execution-constrained",body:`
+        <div class="content cols-2" style="align-items:center">
+          <div>
+            <div class="big">236.22 GWh</div>
+            <h2 style="margin-top:10px">A credible market if projects become <span class="hi">bankable assets</span></h2>
+            <p class="subtitle">The winners will combine cost access, grid integration, contract discipline, software and long-term service capability.</p>
+          </div>
+          <div class="card green">
+            <h3>Three indicators to watch</h3>
+            <ol class="body"><li><strong>Commissioned MWh</strong>, not only tender announcements</li><li><strong>Tariff-to-return viability</strong>, including augmentation</li><li><strong>Domestic value creation</strong> across cells, PCS, controls and service</li></ol>
+          </div>
+        </div>`,sources:["S14","S16","S25"]},
+      {section:"Appendix",title:"Methodology & Source Discipline",subtitle:"How data has been verified and where comparability remains limited",body:`
+        <div class="content cols-2">
+          <div class="card"><h3>Used directly</h3><ul class="body"><li>Government and agency publications</li><li>IEA, IRENA and NREL research</li><li>Official tender and project pages</li><li>Named industry databases where primary public data are unavailable</li></ul></div>
+          <div class="card green"><h3>Explicitly labeled</h3><ul class="body"><li>Actual vs pipeline vs target</li><li>GW vs GWh</li><li>Pack price vs turnkey installed cost</li><li>Published facts vs derived scenarios</li></ul></div>
+          <div class="card soft" style="grid-column:1/-1"><h3>Known limitations</h3><p class="body">No public source provides a fully harmonized 2020-2030 annual market series in both GWh and dollars, standardized local-content percentages, or real-time project-level financials. The presentation therefore avoids false precision and identifies derived calculations.</p></div>
+        </div>`,sources:["S1","S3","S5","S6","S14","S16"]},
+      {section:"Appendix",title:"Source Register",subtitle:"Open the evidence drawer for the full clickable list",body:`
+        <div class="content cols-3">
+          <div class="card green"><div class="big">39</div><h3>Registered sources</h3><p class="body">Primary agencies, official tenders and reputable research.</p></div>
+          <div class="card"><div class="big">7</div><h3>Core source groups</h3><p class="body">IEA · IRENA · India ministries · CEA · SECI/NTPC · BNEF/WoodMac · regional agencies.</p></div>
+          <div class="card soft"><h3>Access</h3><p class="body">Select <strong>S</strong> in the top toolbar or click any source code in a slide footer.</p></div>
+        </div>`,sources:["S1","S3","S5","S14","S15","S16","S26"]}
+    ];
+
+    const state = {index:0,chem:"LFP",chemLens:"performance",country:"China",tender:"All",benchmark:"cost",capex:145,rte:85,cycles:.82,life:15,discount:10,gridFactor:.7117,reShare:72,tenderGWh:32,conversion:62,costDecline:4,duration:4};
+    const stage=document.getElementById("stage"),counter=document.getElementById("counter"),progressBar=document.getElementById("progressBar"),sectionLabel=document.getElementById("sectionLabel"),dots=document.getElementById("dots");
+    const sourceDrawer=document.getElementById("sourceDrawer"),overlay=document.getElementById("overlay");
+    const sourceById=id=>sources.find(s=>s.id===id);
+    function sourceFooter(ids){
+      if(!ids?.length)return "";
+      return `<div class="source-foot">Sources: ${ids.map(id=>{const s=sourceById(id);return `<button class="source-chip" data-source="${id}">${id}</button> ${s?s.title:""}`}).join(" · ")}</div>`;
+    }
+    function header(slide,i){return `<div class="slide-head"><div><div class="eyebrow">${slide.section}</div><h2>${slide.title}</h2><div class="subtitle">${slide.subtitle||""}</div></div><div class="page-tag">${String(i+1).padStart(2,"0")}</div></div>`}
+    function tocHtml(){
+      const chapters=[
+        ["1","BESS Overview",3],["2","Global Market Sizing",7],["3","India Market Deep-Dive",14],["4","India vs Global",20],
+        ["5","Key Players",24],["6","KPI Framework",26],["7","Trends & Outlook",28],["A","Appendix",32]
+      ];
+      return `<div class="toc">${chapters.map(c=>`<button class="toc-btn" data-jump="${c[2]}"><b>${c[0]}</b>${c[1]}</button>`).join("")}</div>`;
+    }
+    function render(){
+      const slide=slides[state.index];
+      stage.innerHTML=`<section class="slide">${header(slide,state.index)}${slide.toc?tocHtml():slide.body}${sourceFooter(slide.sources)}</section>`;
+      counter.textContent=`${state.index+1} / ${slides.length}`;
+      progressBar.style.width=`${(state.index+1)/slides.length*100}%`;
+      sectionLabel.textContent=slide.section;
+      dots.innerHTML=[...new Set(slides.map(s=>s.section))].map(sec=>`<span class="dot ${sec===slide.section?"active":""}" title="${sec}"></span>`).join("");
+      if(slide.interactive==="chemistry")renderChemistry();
+      if(slide.interactive==="globalTimeline")renderTimeline();
+      if(slide.interactive==="countries")renderCountries();
+      if(slide.interactive==="tenders")renderTenders();
+      if(slide.interactive==="benchmark")renderBenchmark();
+      if(slide.interactive==="calculator")renderCalculator();
+      if(slide.interactive==="growth")renderGrowth();
+    }
+    function renderChemistry(){
+      const c=chemistry[state.chem];
+      const labels={performance:"Performance",operations:"Safety & operations",commercial:"Commercial readiness"};
+      const metrics=c[state.chemLens];
+      document.getElementById("chemistryView").innerHTML=`
+        <div class="chem-tabs">${Object.keys(chemistry).map(k=>`<button data-chem="${k}" class="${k===state.chem?"active":""}">${k==="SodiumIon"?"Sodium-ion":k}</button>`).join("")}</div>
+        <div class="seg" style="margin-top:10px">${Object.entries(labels).map(([k,v])=>`<button data-chem-lens="${k}" class="${k===state.chemLens?"active":""}">${v}</button>`).join("")}</div>
+        <div class="content cols-2" style="margin-top:1.5%">
+          <div class="card green">
+            <div class="pill">Decision view</div>
+            <h3 style="margin-top:10px">${state.chem==="SodiumIon"?"Sodium-ion":state.chem}</h3>
+            <div class="mid" style="margin-top:8px">${c.verdict}</div>
+            <p class="body" style="margin-top:12px">${c.note}</p>
+          </div>
+          <div class="card"><div class="stat-grid" style="grid-template-columns:repeat(2,1fr)">
+            ${metrics.map(x=>`<div class="stat"><div class="label">${x[0]}</div><div class="mid">${x[1]}</div></div>`).join("")}
+          </div></div>
+        </div>
+        <div class="callout" style="margin-top:10px"><strong>Selection rule:</strong> match chemistry to duty cycle, duration, ambient conditions, land, warranty and revenue stack. *Indicative industry range; vendor design and test conditions can materially change performance.</div>`;
+    }
+    function renderTimeline(){
+      const data=[["2020",11.8,"IRENA"],["2023",96.1,"IRENA"],["2024",169,"IRENA"],["2025",307,"BNEF 2026"],["2030F*",372,"BNEF 2023"]];
+      const max=372;
+      document.getElementById("globalTimeline").innerHTML=`<div class="card" style="height:100%">
+        <div class="bar-chart">${data.map((d,i)=>`<div class="bar-item"><div class="bar-value">${d[1]} GWh</div><div class="bar ${i===4?"greenbar":""}" style="height:${d[1]/max*86}%"></div><div class="bar-label"><b>${d[0]}</b><br>${d[2]}</div></div>`).join("")}</div>
+        <div class="callout" style="margin-top:10px">*The 2030 value is BNEF's 2H 2023 forecast, not a current 2026 forecast. Publisher definitions differ, so each bar carries its source and vintage.</div>
+      </div>`;
+    }
+    function renderCountries(){
+      const max=countryData[0][1];
+      document.getElementById("countryRanking").innerHTML=`<div class="content cols-2">
+        <div class="rank-list">${countryData.map((r,i)=>`<button class="rank-row" data-country="${r[0]}" style="border:0;background:transparent;text-align:left">
+          <b>${i+1}</b><span>${r[0]}</span><span class="rank-track"><span style="--w:${r[1]/max*100}%"></span></span><strong>${r[1]} GWh</strong>
+        </button>`).join("")}</div>
+        <div class="card ${state.country==="China"?"green":"soft"}"><div class="eyebrow">Selected market</div><div class="big" style="margin-top:8px">${state.country}</div>
+          <div class="mid" style="margin-top:9px">${countryData.find(r=>r[0]===state.country)[1]} GWh</div>
+          <p class="body">Cumulative battery-storage capacity in 2024 under the Rho Motion database used by Visual Capitalist. This ranking is not directly interchangeable with utility-scale-only national statistics.</p>
+        </div></div>`;
+    }
+    function renderTenders(){
+      const statuses=["All",...new Set(tenders.map(t=>t.status))];
+      const rows=state.tender==="All"?tenders:tenders.filter(t=>t.status===state.tender);
+      document.getElementById("tenderView").innerHTML=`
+        <div class="seg">${statuses.map(s=>`<button data-tender="${s}" class="${s===state.tender?"active":""}">${s}</button>`).join("")}</div>
+        <div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>Agency</th><th>State</th><th>Size</th><th>Duration</th><th>Status</th><th>Model</th><th>Source</th></tr></thead>
+          <tbody>${rows.map(t=>`<tr><td><strong>${t.agency}</strong></td><td>${t.state}</td><td>${t.size}</td><td>${t.duration}</td><td><span class="pill ${t.status.includes("Tender")?"warn":""}">${t.status}</span></td><td>${t.model}</td><td><button class="source-chip" data-source="${t.src}">${t.src}</button></td></tr>`).join("")}</tbody>
+        </table></div>`;
+    }
+    function renderBenchmark(){
+      const tabs=`<div class="seg">${[["cost","Cost"],["localization","Manufacturing"],["time","Timeline"]].map(x=>`<button data-benchmark="${x[0]}" class="${state.benchmark===x[0]?"active":""}">${x[1]}</button>`).join("")}</div>`;
+      if(state.benchmark==="cost"){
+        const rows=[["China pack",84,"$ / kWh"],["Global pack",108,"$ / kWh"],["Global installed project",192,"$ / kWh"],["India",null,"No standardized public installed-cost point"]];
+        const max=192;
+        document.getElementById("benchmarkView").innerHTML=`${tabs}<div class="content cols-2" style="margin-top:2%">
+          <div class="card"><div class="bar-chart">${rows.map((r,i)=>`<div class="bar-item"><div class="bar-value">${r[1]??"N/D"}</div><div class="bar ${i===0?"greenbar":""}" style="height:${r[1]?r[1]/max*82:2}%"></div><div class="bar-label">${r[0]}<br>${r[2]}</div></div>`).join("")}</div></div>
+          <div class="card soft"><h3>Interpretation</h3><p class="body">China's scale drives the lowest published pack prices. Pack and fully installed project costs are different scopes. India's public evidence is predominantly tariffs and VGF support, not a standardized installed-cost series.</p></div>
+        </div>`;
+        return;
+      }
+      if(state.benchmark==="localization"){
+        document.getElementById("benchmarkView").innerHTML=`${tabs}<div class="content cols-2" style="margin-top:2%">
+          <div class="card green"><h3>China, 2025</h3><div class="big">&gt;80%</div><p class="body">Share of global lithium-ion nameplate manufacturing capacity.</p></div>
+          <div class="card"><h3>United States + EU, 2025</h3><div class="big">6-7% each</div><p class="body">Share of global nameplate manufacturing capacity.</p></div>
+          <div class="card"><h3>India policy-backed capacity</h3><div class="big">30 / 50 GWh</div><p class="body">PLI capacity awarded / scheme target; DVA rises from <strong>25% to 60%</strong>.</p></div>
+          <div class="card soft"><h3>Comparability limit</h3><p class="body">Manufacturing-capacity share, policy-awarded capacity and whole-system local content are different metrics. No verified harmonized local-content percentage exists across all five benchmark markets.</p></div>
+        </div>`;
+        return;
+      }
+      document.getElementById("benchmarkView").innerHTML=`${tabs}<div class="content cols-2" style="margin-top:2%">
+        <div class="card green"><h3>NREL economic model</h3><div class="big">12 months</div><p class="body">One-year construction period for utility-scale battery storage.</p></div>
+        <div class="card"><h3>India projects</h3><div class="mid">Tender-specific</div><p class="body">Official RfS documents prescribe individual milestones; no harmonized realized tender-to-COD series is publicly available.</p></div>
+        <div class="card soft" style="grid-column:1/-1"><h3>Critical path</h3><p class="body"><strong>Financial close</strong> → land and permits → grid studies → transformer and cell delivery → installation → SCADA/model validation → performance tests.</p></div>
+      </div>`;
+    }
+    function calcOutputs(){
+      const energy=1000,annualDischarge=energy*state.cycles*365*state.rte/100;
+      const capex=energy*1000*state.capex;
+      const annualized=capex*(state.discount/100*Math.pow(1+state.discount/100,state.life))/(Math.pow(1+state.discount/100,state.life)-1);
+      const opex=capex*.025;
+      const lcos=(annualized+opex)/annualDischarge;
+      const co2=annualDischarge*state.gridFactor*state.reShare/100;
+      return {annualDischarge,capex,lcos,co2};
+    }
+    function renderCalculator(){
+      const o=calcOutputs();
+      document.getElementById("calculatorView").innerHTML=`
+        <div class="content cols-2">
+          <div class="card">
+            ${sliderHtml("capex","Installed cost",state.capex,80,260,5,"$/kWh")}
+            ${sliderHtml("rte","Round-trip efficiency",state.rte,70,95,1,"%")}
+            ${sliderHtml("cycles","Cycles per day",state.cycles,.2,1.5,.05,"x")}
+            ${sliderHtml("life","Economic life",state.life,10,25,1,"yr")}
+            ${sliderHtml("discount","Discount rate",state.discount,5,18,1,"%")}
+            ${sliderHtml("gridFactor","Grid factor (CEA V21)",state.gridFactor,.3,.9,.0001,"t/MWh")}
+            ${sliderHtml("reShare","Renewable share",state.reShare,20,100,1,"%")}
+          </div>
+          <div class="card green">
+            <div class="output-grid" style="grid-template-columns:repeat(2,1fr)">
+              <div class="output"><span>Capex for 1 GWh</span><b>$${(o.capex/1e9).toFixed(2)}B</b></div>
+              <div class="output"><span>Annual discharge</span><b>${(o.annualDischarge/1000).toFixed(0)} GWh</b></div>
+              <div class="output"><span>Simple LCOS proxy</span><b>$${o.lcos.toFixed(0)}/MWh</b></div>
+              <div class="output"><span>CO2 benefit</span><b>${(o.co2/1000).toFixed(0)} kt/yr</b></div>
+            </div>
+            <p class="small">Excludes charging-energy cost, taxes, financing fees, augmentation beyond FOM, salvage value and market revenue. Use as a sensitivity model only.</p>
+          </div>
+        </div>`;
+    }
+    function sliderHtml(key,label,value,min,max,step,unit){
+      const precision=step<=.0001?4:step<1?2:0;
+      return `<label class="input-row"><span>${label}</span><input type="range" data-model="${key}" min="${min}" max="${max}" step="${step}" value="${value}"><b>${Number(value).toFixed(precision)} ${unit}</b></label>`;
+    }
+    function growthOutputs(){
+      const current=.5056,target=236.22,years=[2025,2026,2027,2028,2029,2030,2031,2032],effective=state.tenderGWh*state.conversion/100;
+      let total=current;const data=[total];
+      for(let i=1;i<years.length;i++){const ramp=.55+i/7*.85;total+=effective*ramp;data.push(total)}
+      return {years,data,end:total,coverage:total/target*100,gap:Math.max(0,target-total),pack:108*Math.pow(1-state.costDecline/100,7),gw:total/state.duration};
+    }
+    function renderGrowth(){
+      const o=growthOutputs(),max=Math.max(236.22,o.end)*1.08,w=680,h=210,p=25;
+      const x=i=>p+i/(o.data.length-1)*(w-2*p),y=v=>h-p-v/max*(h-2*p);
+      const path=o.data.map((v,i)=>`${i?"L":"M"}${x(i)},${y(v)}`).join(" ");
+      document.getElementById("growthView").innerHTML=`
+        <div class="content cols-2">
+          <div class="card">
+            ${sliderHtml("tenderGWh","Annual tenders",state.tenderGWh,10,70,1,"GWh")}
+            ${sliderHtml("conversion","Tender-to-COD",state.conversion,25,95,1,"%")}
+            ${sliderHtml("duration","Average duration",state.duration,2,8,.5,"hr")}
+            ${sliderHtml("costDecline","Cost decline",state.costDecline,0,10,.5,"%/yr")}
+            <div class="output-grid">
+              <div class="output"><span>2032 BESS</span><b>${o.end.toFixed(0)} GWh</b></div>
+              <div class="output"><span>Target coverage</span><b>${o.coverage.toFixed(0)}%</b></div>
+              <div class="output"><span>Gap</span><b>${o.gap.toFixed(0)} GWh</b></div>
+              <div class="output"><span>Power</span><b>${o.gw.toFixed(1)} GW</b></div>
+            </div>
+          </div>
+          <div class="card green">
+            <svg class="line-svg" viewBox="0 0 ${w} ${h}">
+              <line x1="${p}" y1="${y(236.22)}" x2="${w-p}" y2="${y(236.22)}" stroke="#bc3f42" stroke-dasharray="7 5"/>
+              <text x="${p+4}" y="${y(236.22)-5}" fill="#bc3f42" font-size="11">CEA BESS requirement: 236.22 GWh</text>
+              <path d="${path}" fill="none" stroke="#138a55" stroke-width="4"/>
+              ${o.data.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="#138a55"/><text x="${x(i)}" y="${h-4}" text-anchor="middle" fill="#657487" font-size="9">${o.years[i]}</text>`).join("")}
+            </svg>
+            <p class="small">Formula: installed base + annual tender volume × conversion × ramp. This is a scenario, not an official forecast.</p>
+          </div>
+        </div>`;
+    }
+    function openDrawer(id){
+      sourceDrawer.classList.add("open");overlay.classList.add("open");
+      if(id){setTimeout(()=>document.getElementById(`src-${id}`)?.scrollIntoView({behavior:"smooth",block:"center"}),50)}
+    }
+    function closeDrawer(){sourceDrawer.classList.remove("open");overlay.classList.remove("open")}
+    function goto(i){state.index=Math.max(0,Math.min(slides.length-1,i));render()}
+    document.addEventListener("click",e=>{
+      const jump=e.target.closest("[data-jump]");if(jump)goto(Number(jump.dataset.jump));
+      const src=e.target.closest("[data-source]");if(src)openDrawer(src.dataset.source);
+      const chem=e.target.closest("[data-chem]");if(chem){state.chem=chem.dataset.chem;renderChemistry()}
+      const chemLens=e.target.closest("[data-chem-lens]");if(chemLens){state.chemLens=chemLens.dataset.chemLens;renderChemistry()}
+      const country=e.target.closest("[data-country]");if(country){state.country=country.dataset.country;renderCountries()}
+      const tender=e.target.closest("[data-tender]");if(tender){state.tender=tender.dataset.tender;renderTenders()}
+      const benchmark=e.target.closest("[data-benchmark]");if(benchmark){state.benchmark=benchmark.dataset.benchmark;renderBenchmark()}
+    });
+    document.addEventListener("input",e=>{
+      const input=e.target.closest("[data-model]");if(!input)return;
+      state[input.dataset.model]=Number(input.value);
+      if(slides[state.index].interactive==="calculator")renderCalculator();
+      if(slides[state.index].interactive==="growth")renderGrowth();
+    });
+    document.addEventListener("keydown",e=>{
+      if(["ArrowRight","PageDown"," "].includes(e.key)){e.preventDefault();goto(state.index+1)}
+      if(["ArrowLeft","PageUp"].includes(e.key)){e.preventDefault();goto(state.index-1)}
+      if(e.key==="Home")goto(0);if(e.key==="End")goto(slides.length-1);if(e.key==="Escape")closeDrawer()
+    });
+    document.getElementById("prevBtn").onclick=()=>goto(state.index-1);
+    document.getElementById("nextBtn").onclick=()=>goto(state.index+1);
+    document.getElementById("tocBtn").onclick=()=>goto(2);
+    document.getElementById("sourcesBtn").onclick=()=>openDrawer();
+    document.getElementById("closeDrawer").onclick=closeDrawer;overlay.onclick=closeDrawer;
+    document.getElementById("fullBtn").onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+    document.getElementById("sourceList").innerHTML=sources.map(s=>`<div class="source-item" id="src-${s.id}"><b>${s.id} · ${s.title}</b><p>${s.note}</p><a href="${s.url}" target="_blank" rel="noreferrer">${s.url}</a></div>`).join("");
+    render();
+  </script>
+</body>
+</html>
